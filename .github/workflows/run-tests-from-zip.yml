@@ -1,0 +1,12 @@
+name: run-tests-from-zip
+on: workflow_dispatch
+jobs:
+  dotnet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: unzip -q auralis-unity.zip -d work
+      - run: dotnet test work/auralis-unity/Tests/DotNet/Auralis.Core.Tests.csproj --logger "console;verbosity=normal"
