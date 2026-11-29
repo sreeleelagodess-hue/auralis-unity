@@ -1,17 +1,21 @@
-# Runs automatically whenever auralis-unity.zip is uploaded to the repo (or manually via Actions > Run workflow).
 name: run-tests-from-zip
 on:
   push:
-    paths: ['auralis-unity.zip']
+    paths: ['auralis-unity*.zip']
   workflow_dispatch:
 jobs:
   dotnet:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: '8.0.x' }
-      - run: unzip -q auralis-unity.zip -d work
+      - name: Unzip newest auralis-unity zip
+        run: |
+          f=$(for z in auralis-unity*.zip; do echo "$(git log -1 --format=%ct -- "$z") $z"; done | sort -n | tail -1 | cut -d' ' -f2-)
+          echo "Using: $f"
+          unzip -q "$f" -d work
       - name: Run tests
         run: |
           set -o pipefail
@@ -19,4 +23,4 @@ jobs:
       - name: Summary
         if: always()
         run: |
-          echo "RESULT: $(grep -E 'Passed!|Failed!|Total tests|Passed:|Failed:' test.log | tr '\n' ' ')" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "ZIP USED: $(ls -t auralis-unity*.zip | head -1) | RESULT: $(grep -E 'Total tests|Passed:|Failed:' test.log | tr '\n' ' ')" | tee -a "$GITHUB_STEP_SUMMARY"
